@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Autentificare - MovieScope</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 340px; }
+        h2 { margin-top: 0; text-align: center; color: #2c3e50; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; margin-top: 20px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1f6391; }
+        .eroare { color: #c0392b; background: #fadbd8; padding: 8px; border-radius: 4px; margin-bottom: 10px; text-align: center; }
+        .succes { color: #1e8449; background: #d4efdf; padding: 8px; border-radius: 4px; margin-bottom: 10px; text-align: center; }
+        .link { text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>MovieScope - Login</h2>
+
+    <div th:if="${param.error}" class="eroare">Nume de utilizator sau parola incorecta!</div>
+    <div th:if="${param.logout}" class="succes">Te-ai deconectat cu succes.</div>
+    <div th:if="${param.inregistrat}" class="succes">Cont creat! Te poti autentifica acum.</div>
+
+    <form th:action="@{/login}" method="post">
+        <label>Nume utilizator:</label>
+        <input type="text" name="username">
+
+        <label>Parola:</label>
+        <input type="password" name="password">
+
+        <button type="submit">Autentificare</button>
+    </form>
+
+    <div class="link">
+        Nu ai cont? <a th:href="@{/inregistrare}">Creeaza cont nou</a>
+    </div>
+</div>
+</body>
+</html>

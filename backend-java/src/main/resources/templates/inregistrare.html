@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inregistrare - MovieScope</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 360px; }
+        h2 { margin-top: 0; text-align: center; color: #2c3e50; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; margin-top: 20px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1e8449; }
+        .eroare { color: #c0392b; background: #fadbd8; padding: 10px; border-radius: 4px; margin-bottom: 10px; }
+        .link { text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Creeaza cont nou</h2>
+
+    <div th:if="${mesajEroare}" class="eroare" th:text="${mesajEroare}"></div>
+
+    <form th:action="@{/inregistrare}" method="post">
+        <label>Nume utilizator:</label>
+        <input type="text" name="numeUtilizator" th:value="${numeUtilizator}">
+
+        <label>Email:</label>
+        <input type="text" name="email" th:value="${email}">
+
+        <label>Parola:</label>
+        <input type="password" name="parola">
+
+        <button type="submit">Inregistreaza-te</button>
+    </form>
+
+    <div class="link">
+        Ai deja cont? <a th:href="@{/login}">Inapoi la autentificare</a>
+    </div>
+</div>
+</body>
+</html>
