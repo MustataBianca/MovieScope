@@ -40,7 +40,6 @@
         <table>
             <thead>
             <tr>
-                <th>ID</th>
                 <th>Nume Utilizator</th>
                 <th>Email</th>
                 <th>Rol Curent</th>
@@ -50,7 +49,6 @@
             </thead>
             <tbody>
             <tr th:each="u : ${utilizatori}">
-                <td th:text="${u.id}"></td>
                 <td><strong th:text="${u.numeUtilizator}"></strong></td>
                 <td th:text="${u.email}"></td>
                 <td th:text="${u.rol}"></td>
@@ -65,7 +63,8 @@
                     </form>
                 </td>
                 <td>
-                    <form th:action="@{/admin/utilizatori/{id}/sterge(id=${u.id})}" method="post">
+                    <form th:action="@{/admin/utilizatori/{id}/sterge(id=${u.id})}" method="post"
+                          onsubmit="return confirm('Sigur doriti sa stergeti definitiv acest cont?');">
                         <button type="submit" class="btn-sterge">Sterge cont</button>
                     </form>
                 </td>

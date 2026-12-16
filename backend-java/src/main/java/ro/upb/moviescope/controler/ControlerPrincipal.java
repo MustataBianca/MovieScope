@@ -56,6 +56,9 @@ public class ControlerPrincipal {
         } else if ("cinciStele".equals(filtruSpecial)) {
             filme = repozitoriuFilm.gasesteFilmeCuRecenziiDeCinciStele();
             titluSectiune = "Filme apreciate cu recenzii aprobate de 5 stele";
+        } else if (gen != null && !gen.isBlank() && notaMinima != null) {
+            filme = repozitoriuFilm.gasesteFilmeDupaGenSiNota(gen.trim(), notaMinima);
+            titluSectiune = "Filme din genul " + gen + " cu nota >= " + notaMinima;
         } else if (gen != null && !gen.isBlank()) {
             filme = repozitoriuFilm.gasesteFilmeDupaGen(gen.trim());
             titluSectiune = "Filme din genul: " + gen;

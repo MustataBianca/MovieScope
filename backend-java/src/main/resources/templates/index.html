@@ -65,6 +65,10 @@
                         <option th:each="g : ${genuri}" th:value="${g.nume}" th:text="${g.nume}"></option>
                     </select>
                 </div>
+                <div>
+                    <label>Nota minima (optional):</label>
+                    <input type="text" name="notaMinima" placeholder="ex. 7.0" style="width: 80px;">
+                </div>
                 <button type="submit">Filtreaza Gen</button>
             </form>
 

@@ -48,7 +48,6 @@
         <table th:if="${!#lists.isEmpty(warninguri)}">
             <thead>
             <tr>
-                <th>ID</th>
                 <th>Film</th>
                 <th>Utilizator</th>
                 <th>Stele</th>
@@ -59,7 +58,6 @@
             </thead>
             <tbody>
             <tr th:each="w : ${warninguri}">
-                <td th:text="${w.id}"></td>
                 <td th:text="${w.film.titlu}"></td>
                 <td th:text="${w.utilizator.numeUtilizator}"></td>
                 <td><strong th:text="${w.numarStele} + ' stele'"></strong></td>
@@ -69,7 +67,8 @@
                     <form th:action="@{/moderator/recenzii/{id}/aproba(id=${w.id})}" method="post">
                         <button type="submit" class="btn-aproba">Aproba</button>
                     </form>
-                    <form th:action="@{/moderator/recenzii/{id}/respinge(id=${w.id})}" method="post">
+                    <form th:action="@{/moderator/recenzii/{id}/respinge(id=${w.id})}" method="post"
+                          onsubmit="return confirm('Sigur doriti sa respingeti si sa stergeti aceasta recenzie?');">
                         <button type="submit" class="btn-respinge">Respinge</button>
                     </form>
                 </td>

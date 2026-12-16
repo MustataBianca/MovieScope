@@ -79,7 +79,8 @@
             <p th:text="${r.continut}"></p>
 
             <form th:if="${r.utilizator.numeUtilizator == numeUtilizator}"
-                  th:action="@{/recenzii/{id}/sterge(id=${r.id})}" method="post" style="display: inline;">
+                  th:action="@{/recenzii/{id}/sterge(id=${r.id})}" method="post" style="display: inline;"
+                  onsubmit="return confirm('Sigur doriti sa stergeti aceasta recenzie?');">
                 <input type="hidden" name="idFilm" th:value="${film.id}">
                 <button type="submit" class="btn-sterge">Sterge recenzia</button>
             </form>
@@ -109,7 +110,8 @@
                 </div>
             </form>
 
-            <form th:action="@{/recenzii/{id}/sterge(id=${rm.id})}" method="post">
+            <form th:action="@{/recenzii/{id}/sterge(id=${rm.id})}" method="post"
+                  onsubmit="return confirm('Sigur doriti sa stergeti aceasta recenzie?');">
                 <input type="hidden" name="idFilm" th:value="${film.id}">
                 <button type="submit" class="btn-sterge">Sterge</button>
             </form>
