@@ -61,4 +61,9 @@ public interface RepozitoriuRecenzie extends JpaRepository<Recenzie, Integer> {
     @Transactional
     @Query(value = "UPDATE Recenzii SET status = :statusNou WHERE id = :idRecenzie", nativeQuery = true)
     void actualizeazaStatusRecenzie(@Param("idRecenzie") Integer idRecenzie, @Param("statusNou") String statusNou);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM Recenzii WHERE id_utilizator = :idUtilizator", nativeQuery = true)
+    void stergeRecenziiDupaUtilizator(@Param("idUtilizator") Integer idUtilizator);
 }

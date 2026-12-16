@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${film.titlu} + ' - MovieScope'">Detalii Film</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; color: #2c3e50; }
+        .navbar { background: #2c3e50; color: white; padding: 14px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1000px; margin: 25px auto; padding: 0 20px; }
+        .card { background: white; padding: 22px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .eroare { color: #c0392b; background: #fadbd8; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .succes { color: #1e8449; background: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .info { color: #856404; background: #fff3cd; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-top: 10px; }
+        select, textarea, input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 14px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        .btn-sterge { background: #c0392b; }
+        .btn-editeaza { background: #f39c12; }
+        .recenzie-item { border-bottom: 1px solid #eee; padding: 12px 0; }
+        .badge { background: #dfe6e9; padding: 3px 8px; border-radius: 12px; font-size: 12px; margin-right: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a th:href="@{/}">&larr; Inapoi la catalog</a>
+    <a th:href="@{/logout}">Deconectare</a>
+</div>
+
+<div class="container">
+
+    <div th:if="${mesajSucces}" class="succes" th:text="${mesajSucces}"></div>
+    <div th:if="${mesajInfo}" class="info" th:text="${mesajInfo}"></div>
+    <div th:if="${mesajEroare}" class="eroare" th:text="${mesajEroare}"></div>
+
+    <div class="card">
+        <h1 style="margin-top: 0;" th:text="${film.titlu}">Titlu Film</h1>
+        <p><strong>Data lansare:</strong> <span th:text="${film.dataLansare}"></span> |
+            <strong>Nota medie:</strong> <span th:text="${film.medieNote}"></span> / 10
+            (<span th:text="${film.numarNote}"></span> voturi)</p>
+        <p><strong>Colectie:</strong> <span th:text="${film.colectie != null ? film.colectie.nume : 'Film independent'}"></span></p>
+        <p>
+            <strong>Genuri:</strong>
+            <span class="badge" th:each="g : ${film.genuri}" th:text="${g.nume}"></span>
+        </p>
+        <p th:text="${film.descriere}"></p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0;">Adauga o recenzie</h3>
+        <form th:action="@{/film/{id}/recenzie(id=${film.id})}" method="post">
+            <label>Numar stele (1 - 5):</label>
+            <select name="numarStele">
+                <option value="5">5 stele - Excelent</option>
+                <option value="4">4 stele - Foarte bun</option>
+                <option value="3">3 stele - Bun</option>
+                <option value="2">2 stele - Slab (necesita aprobare moderator)</option>
+                <option value="1">1 stea - Foarte slab (necesita aprobare moderator)</option>
+            </select>
+
+            <label>Comentariul tau:</label>
+            <textarea name="continut" rows="3" placeholder="Scrie impresiile tale despre film..."></textarea>
+
+            <button type="submit">Trimite recenzia</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0;">Recenzii aprobate pentru acest film</h3>
+        <p th:if="${#lists.isEmpty(recenzii)}">Nu exista inca recenzii aprobate pentru acest film.</p>
+
+        <div class="recenzie-item" th:each="r : ${recenzii}">
+            <div>
+                <strong th:text="${r.utilizator.numeUtilizator}"></strong> -
+                <span th:text="${r.numarStele} + ' / 5 stele'"></span>
+                <small style="color: #7f8c8d;" th:text="' (' + ${r.dataCreare} + ')'"></small>
+            </div>
+            <p th:text="${r.continut}"></p>
+
+            <form th:if="${r.utilizator.numeUtilizator == numeUtilizator}"
+                  th:action="@{/recenzii/{id}/sterge(id=${r.id})}" method="post" style="display: inline;">
+                <input type="hidden" name="idFilm" th:value="${film.id}">
+                <button type="submit" class="btn-sterge">Sterge recenzia</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(recenziileMele)}">
+        <h3 style="margin-top: 0;">Toate recenziile mele (inclusiv cele in asteptare)</h3>
+        <div class="recenzie-item" th:each="rm : ${recenziileMele}">
+            <div>
+                <strong>Film:</strong> <span th:text="${rm.film.titlu}"></span> |
+                <strong>Status:</strong> <span class="badge" th:text="${rm.status}"></span>
+            </div>
+
+            <form th:action="@{/recenzii/{id}/editeaza(id=${rm.id})}" method="post" style="margin-top: 8px;">
+                <input type="hidden" name="idFilm" th:value="${film.id}">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <select name="numarStele" style="width: 120px;">
+                        <option value="5" th:selected="${rm.numarStele == 5}">5 stele</option>
+                        <option value="4" th:selected="${rm.numarStele == 4}">4 stele</option>
+                        <option value="3" th:selected="${rm.numarStele == 3}">3 stele</option>
+                        <option value="2" th:selected="${rm.numarStele == 2}">2 stele</option>
+                        <option value="1" th:selected="${rm.numarStele == 1}">1 stea</option>
+                    </select>
+                    <input type="text" name="continut" th:value="${rm.continut}">
+                    <button type="submit" class="btn-editeaza" style="margin-top: 5px;">Salveaza</button>
+                </div>
+            </form>
+
+            <form th:action="@{/recenzii/{id}/sterge(id=${rm.id})}" method="post">
+                <input type="hidden" name="idFilm" th:value="${film.id}">
+                <button type="submit" class="btn-sterge">Sterge</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

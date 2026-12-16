@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/filme?gen=Action
+method: GET
+queryParams:
+  gen: Action
+auth:
+  type: basic
+  credentials:
+    username: utilizator
+    password: "{{auth_password_0bll}}"
+order: 2000

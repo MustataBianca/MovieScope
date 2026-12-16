@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/recenzii
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"idFilm\": 980431,\r
+
+    \  \"numarStele\": 2,\r
+
+    \  \"continut\": \"Actiunea a fost mult prea lenta.\"\r
+
+    }"
+auth:
+  type: basic
+  credentials:
+    username: utilizator
+    password: "{{auth_password_0bll}}"
+order: 3000

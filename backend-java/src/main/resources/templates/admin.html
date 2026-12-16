@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panou Administrator - MovieScope</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; color: #2c3e50; }
+        .navbar { background: #6c3483; color: white; padding: 14px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1050px; margin: 25px auto; padding: 0 20px; }
+        .card { background: white; padding: 22px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .succes { color: #1e8449; background: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .eroare { color: #c0392b; background: #fadbd8; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e1e4e8; text-align: left; }
+        th { background: #ecf0f1; }
+        select { padding: 6px; border-radius: 4px; border: 1px solid #ccc; }
+        button { padding: 6px 12px; background: #8e44ad; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-sterge { background: #c0392b; }
+        .btn-sterge:hover { background: #96281b; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div><strong>MovieScope - Panou Administrator</strong></div>
+    <div>
+        <a th:href="@{/}" style="margin-right: 15px;">Catalog Filme</a>
+        <a th:href="@{/logout}">Deconectare</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div th:if="${mesajSucces}" class="succes" th:text="${mesajSucces}"></div>
+    <div th:if="${mesajEroare}" class="eroare" th:text="${mesajEroare}"></div>
+
+    <div class="card">
+        <h3 style="margin-top: 0;">Gestionare Utilizatori si Roluri</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nume Utilizator</th>
+                <th>Email</th>
+                <th>Rol Curent</th>
+                <th>Modifica Rol</th>
+                <th>Actiuni Cont</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${utilizatori}">
+                <td th:text="${u.id}"></td>
+                <td><strong th:text="${u.numeUtilizator}"></strong></td>
+                <td th:text="${u.email}"></td>
+                <td th:text="${u.rol}"></td>
+                <td>
+                    <form th:action="@{/admin/utilizatori/{id}/rol(id=${u.id})}" method="post" style="display: flex; gap: 8px;">
+                        <select name="rolNou">
+                            <option value="UTILIZATOR" th:selected="${u.rol == 'UTILIZATOR'}">UTILIZATOR</option>
+                            <option value="MODERATOR" th:selected="${u.rol == 'MODERATOR'}">MODERATOR</option>
+                            <option value="ADMINISTRATOR" th:selected="${u.rol == 'ADMINISTRATOR'}">ADMINISTRATOR</option>
+                        </select>
+                        <button type="submit">Salveaza</button>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{/admin/utilizatori/{id}/sterge(id=${u.id})}" method="post">
+                        <button type="submit" class="btn-sterge">Sterge cont</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

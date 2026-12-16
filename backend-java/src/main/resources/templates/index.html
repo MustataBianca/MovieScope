@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MovieScope - Catalog Filme</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; color: #2c3e50; }
+        .navbar { background: #2c3e50; color: white; padding: 14px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar a { color: white; text-decoration: none; margin-left: 15px; font-weight: bold; }
+        .navbar a.btn-rol { background: #e67e22; padding: 6px 12px; border-radius: 4px; }
+        .navbar a.btn-admin { background: #8e44ad; padding: 6px 12px; border-radius: 4px; }
+        .container { max-width: 1200px; margin: 25px auto; padding: 0 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .filtre-grid { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; }
+        .filtre-grid form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+        input, select { padding: 7px 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button, .btn { padding: 8px 14px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 14px; display: inline-block; }
+        button:hover, .btn:hover { background: #1f6391; }
+        .btn-secundar { background: #7f8c8d; }
+        .btn-special { background: #16a085; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e1e4e8; text-align: left; }
+        th { background: #ecf0f1; }
+        .badge { background: #dfe6e9; padding: 3px 8px; border-radius: 12px; font-size: 12px; margin-right: 4px; display: inline-block; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div>
+        <strong>MovieScope</strong> | Salut, <span th:text="${numeUtilizator}">Utilizator</span>
+        <span style="font-size: 12px; opacity: 0.85;" th:text="${roluri}"></span>
+    </div>
+    <div>
+        <a th:if="${#strings.contains(roluri, 'MODERATOR')}" th:href="@{/moderator}" class="btn-rol">Panou Moderator</a>
+        <a th:if="${#strings.contains(roluri, 'ADMINISTRATOR')}" th:href="@{/admin}" class="btn-admin">Panou Administrator</a>
+        <a th:href="@{/logout}">Deconectare</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <h3 style="margin-top: 0;">Cautare si Filtrare Catalog</h3>
+        <div class="filtre-grid">
+            <form th:action="@{/}" method="get">
+                <div>
+                    <label>Titlu film:</label>
+                    <input type="text" name="titlu" placeholder="ex. Avatar, Matrix...">
+                </div>
+                <div>
+                    <label>Nota minima:</label>
+                    <input type="text" name="notaMinima" placeholder="ex. 7.5" style="width: 80px;">
+                </div>
+                <button type="submit">Cauta</button>
+            </form>
+
+            <form th:action="@{/}" method="get">
+                <div>
+                    <label>Filtreaza dupa gen:</label>
+                    <select name="gen">
+                        <option value="">-- Alege genul --</option>
+                        <option th:each="g : ${genuri}" th:value="${g.nume}" th:text="${g.nume}"></option>
+                    </select>
+                </div>
+                <button type="submit">Filtreaza Gen</button>
+            </form>
+
+            <form th:action="@{/}" method="get">
+                <input type="hidden" name="filtruSpecial" value="pesteMedia">
+                <div>
+                    <label>Peste media generala (din anul):</label>
+                    <input type="text" name="anMinim" th:value="${anMinim}" style="width: 70px;">
+                </div>
+                <button type="submit" class="btn-special">Aplica</button>
+            </form>
+        </div>
+
+        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <a th:href="@{/}" class="btn btn-secundar">Toate filmele</a>
+            <a th:href="@{/(filtruSpecial='colectii')}" class="btn btn-special">Filme din francize / colectii</a>
+            <a th:href="@{/(filtruSpecial='cinciStele')}" class="btn btn-special">Filme cu recenzii de 5 stele</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top: 0;" th:text="${titluSectiune}">Toate filmele</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Titlu</th>
+                <th>Data lansare</th>
+                <th>Genuri</th>
+                <th>Colectie</th>
+                <th>Nota medie</th>
+                <th>Nr. note</th>
+                <th>Actiuni</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="film : ${filme}">
+                <td><strong th:text="${film.titlu}"></strong></td>
+                <td th:text="${film.dataLansare}"></td>
+                <td>
+                    <span class="badge" th:each="g : ${film.genuri}" th:text="${g.nume}"></span>
+                </td>
+                <td th:text="${film.colectie != null ? film.colectie.nume : '-'}"></td>
+                <td th:text="${film.medieNote}"></td>
+                <td th:text="${film.numarNote}"></td>
+                <td>
+                    <a th:href="@{/film/{id}(id=${film.id})}" class="btn">Detalii &amp; Recenzii</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top: 0;">Statistici pe Genuri (SQL GROUP BY + HAVING)</h3>
+            <form th:action="@{/}" method="get" style="margin-bottom: 10px;">
+                <label style="display: inline;">Minim filme in gen:</label>
+                <input type="text" name="minimFilmeGen" th:value="${minimFilmeGen}" style="width: 50px;">
+                <button type="submit">Actualizeaza</button>
+            </form>
+            <table>
+                <thead>
+                <tr>
+                    <th>Gen</th>
+                    <th>Total Filme</th>
+                    <th>Medie Note</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="stat : ${statisticiGenuri}">
+                    <td th:text="${stat[0]}"></td>
+                    <td th:text="${stat[1]}"></td>
+                    <td th:text="${stat[2]}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top: 0;">Utilizatori Activi (Peste media recenziilor)</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Utilizator</th>
+                    <th>Recenzii Aprobate</th>
+                    <th>Medie Stele</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${utilizatoriActivi}">
+                    <td th:text="${u[0]}"></td>
+                    <td th:text="${u[1]}"></td>
+                    <td th:text="${u[2]}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

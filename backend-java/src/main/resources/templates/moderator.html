@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panou Moderator - MovieScope</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; color: #2c3e50; }
+        .navbar { background: #d35400; color: white; padding: 14px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1100px; margin: 25px auto; padding: 0 20px; }
+        .card { background: white; padding: 22px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .succes { color: #1e8449; background: #d4efdf; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e1e4e8; text-align: left; }
+        th { background: #ecf0f1; }
+        button { padding: 7px 12px; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-aproba { background: #27ae60; }
+        .btn-respinge { background: #c0392b; }
+        .btn-sync { background: #2980b9; font-size: 15px; padding: 10px 16px; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div><strong>MovieScope - Panou Moderator</strong></div>
+    <div>
+        <a th:href="@{/}" style="margin-right: 15px;">Catalog Filme</a>
+        <a th:href="@{/logout}">Deconectare</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div th:if="${mesajSucces}" class="succes" th:text="${mesajSucces}"></div>
+
+    <div class="card">
+        <h3 style="margin-top: 0;">Sincronizare Catalog din API-ul TMDB</h3>
+        <p>Importa manual urmatoarea pagina de filme populare din TMDB in baza de date Azure SQL (pe langa actualizarea automata saptamanala).</p>
+        <form th:action="@{/moderator/sincronizeaza-tmdb}" method="post">
+            <button type="submit" class="btn-sync">Actualizeaza filme din TMDB acum</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0;">Warning-uri Recenzii (Note de 1 - 2 stele in asteptare)</h3>
+        <p th:if="${#lists.isEmpty(warninguri)}">Nu exista recenzii in asteptare de moderare.</p>
+
+        <table th:if="${!#lists.isEmpty(warninguri)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Film</th>
+                <th>Utilizator</th>
+                <th>Stele</th>
+                <th>Continut</th>
+                <th>Data</th>
+                <th>Decizie</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="w : ${warninguri}">
+                <td th:text="${w.id}"></td>
+                <td th:text="${w.film.titlu}"></td>
+                <td th:text="${w.utilizator.numeUtilizator}"></td>
+                <td><strong th:text="${w.numarStele} + ' stele'"></strong></td>
+                <td th:text="${w.continut}"></td>
+                <td th:text="${w.dataCreare}"></td>
+                <td style="display: flex; gap: 6px;">
+                    <form th:action="@{/moderator/recenzii/{id}/aproba(id=${w.id})}" method="post">
+                        <button type="submit" class="btn-aproba">Aproba</button>
+                    </form>
+                    <form th:action="@{/moderator/recenzii/{id}/respinge(id=${w.id})}" method="post">
+                        <button type="submit" class="btn-respinge">Respinge</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

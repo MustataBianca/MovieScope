@@ -22,4 +22,9 @@ public interface RepozitoriuUtilizator extends JpaRepository<Utilizator, Integer
     @Transactional
     @Query(value = "UPDATE Utilizatori SET rol = :rolNou WHERE id = :idUtilizator", nativeQuery = true)
     void actualizeazaRolUtilizator(@Param("idUtilizator") Integer idUtilizator, @Param("rolNou") String rolNou);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM Utilizatori WHERE id = :idUtilizator AND este_import_tmdb = 0", nativeQuery = true)
+    void stergeUtilizatorDupaId(@Param("idUtilizator") Integer idUtilizator);
 }

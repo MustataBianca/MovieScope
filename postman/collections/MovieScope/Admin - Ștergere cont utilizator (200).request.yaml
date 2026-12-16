@@ -1,0 +1,10 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/admin/utilizatori/927
+method: DELETE
+auth:
+  type: basic
+  credentials:
+    username: admin
+    password: "{{auth_password_0bll}}"
+order: 5000
